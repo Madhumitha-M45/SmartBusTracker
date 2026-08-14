@@ -27,6 +27,8 @@ public class ETAService {
     private final RouteRepository routeRepository;
     private final RouteStopRepository routeStopRepository;
     private final BusLocationRepository busLocationRepository;
+    private final ETANotificationService etaNotificationService =
+            new ETANotificationService();
 
     public ETAService() {
         this.stopRepository = new StopRepository();
@@ -281,6 +283,9 @@ public class ETAService {
             response.setLastUpdated(ETACalculator.format12HourTime(timestamp));
 
             response.setRouteStops(buildEmptyTimeline(routeStops));
+        }
+        if (busLocation != null) {
+            etaNotificationService.checkAndSendNotification(response);
         }
 
         return response;
